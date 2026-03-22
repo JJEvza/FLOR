@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Para mi amada 🌻</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a1a;
+        }
+
+        /* CAPA 1: FOTOS DE FONDO */
+        .background-photos {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -3; /* Fondo total */
+        }
+        .background-photos img {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            animation: fadePhotos 20s infinite;
+        }
+        .background-photos img:nth-child(1) { animation-delay: 0s; }
+        .background-photos img:nth-child(2) { animation-delay: 5s; }
+        .background-photos img:nth-child(3) { animation-delay: 10s; }
+        .background-photos img:nth-child(4) { animation-delay: 15s; }
+
+        @keyframes fadePhotos {
+            0%, 20% { opacity: 0; }
+            5% { opacity: 0.5; } /* Brillo de fotos */
+        }
+
+        /* CAPA 2: CANVÁS DE "PINTADO" DE FLORES */
+        #flower-canvas {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -2; /* Sobre las fotos, debajo del contenido */
+            pointer-events: none; /* No interfiere con clics */
+        }
+
+        /* PARTÍCULAS (CORAZONES Y ESTRELLAS) */
+        .particle {
+            position: fixed;
+            bottom: -50px;
+            z-index: 100;
+            pointer-events: none;
+            animation: moveUp 6s linear forwards;
+        }
+        @keyframes moveUp {
+            0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 0.9; }
+            100% { transform: translateY(-110vh) scale(1.5) rotate(360deg); opacity: 0; }
+        }
+
+        /* CONTENEDOR CENTRAL */
+        .container {
+            position: relative;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1); /* Fondo muy sutil */
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 30px;
+            color: white;
+            z-index: 10;
+            border: 1px solid rgba(255,255,255,0.2);
+            width: 85%;
+            max-width: 550px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 20px;
+            cursor: pointer;
+            border-radius: 50px;
+            border: none;
+            background: #fbc02d; /* Amarillo girasol */
+            color: #3e2723;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        #no { position: absolute; background: #888; color: white; }
+
+        #versiculo {
+            display: none;
+            font-size: 28px;
+            font-style: italic;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            line-height: 1.4;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        .cita-biblica {
+            display: block;
+            font-size: 18px;
+            font-style: normal;
+            font-weight: bold;
+            margin-top: 15px;
+            color: #fbc02d;
+        }
+
+        /* GIRASOL CORREGIDO Y CENTRADO */
+        .girasol {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            display: none;
+            animation: spin 15s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .petal {
+            position: absolute;
+            width: 50px;
+            height: 100px;
+            background: #ffcc00;
+            border-radius: 50% 50% 0 50%;
+            left: 75px;
+            transform-origin: center bottom;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+        .center-circle {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #3e2723 0%, #1b0f0a 70%, #000 100%);
+            border-radius: 50%;
+            top: 60px;
+            left: 60px;
+            z-index: 5;
+            box-shadow: inset 0 0 20px #000;
+        }
+    </style>
+</head>
+<body>
+
+<div class="background-photos">
+    <img src="foto1.jpg"> <img src="foto2.jpg">
+    <img src="foto3.jpg"> <img src="foto4.jpg">
+</div>
+
+<canvas id="flower-canvas"></canvas>
+
+<div class="container">
+    <div id="pregunta">
+        <h1>¿Me dejas amarte por siempre?</h1>
+        <button id="si" onclick="aceptar()">Sí, acepto</button>
+        <button id="no" onmouseover="moverNo()">No</button>
+    </div>
+    
+    <div id="versiculo">
+        "Como lirio entre espinos, así es mi amada entre las doncellas."
+        <span class="cita-biblica">Cantares 2:2 (RVR1960)</span>
+    </div>
+
+    <div class="girasol" id="girasol">
+        <div class="center-circle"></div>
+    </div>
+</div>
+
+<script>
+    let intervaloParticulas;
+    let canvas, ctx;
+    let flores = [];
+    let florecerActivo = false;
+
+    window.onload = function() {
+        canvas = document.getElementById('flower-canvas');
+        ctx = canvas.getContext('2d');
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+    }
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+
+    function moverNo() {
+        let btn = document.getElementById("no");
+        btn.style.left = Math.random() * 80 + "%";
+        btn.style.top = Math.random() * 80 + "%";
+    }
+
+    function aceptar() {
+        document.getElementById("pregunta").style.display = "none";
+        
+        // Audio
+        let audio = new Audio('sabor.mp3');
+        audio.play().catch(e => console.log("Audio play prevented"));
+
+        // Iniciar pintado de flores y partículas
+        florecerActivo = true;
+        animarFlores();
+        intervaloParticulas = setInterval(crearParticula, 300);
+
+        // Mostrar Girasol y generar pétalos secuenciales
+        let g = document.getElementById("girasol");
+        g.style.display = "block";
+        for(let i=0; i<12; i++) {
+            let p = document.createElement("div");
+            p.className = "petal";
+            p.style.transform = `rotate(${i * 30}deg)`;
+            g.appendChild(p);
+            // Aparición secuencial
+            setTimeout(() => p.style.opacity = 1, 500 + (i * 150));
+        }
+
+        // --- LA LÓGICA DE FINALIZACIÓN ---
+        // 1. Detener el pintado y las partículas tras 15 segundos
+        setTimeout(() => {
+            florecerActivo = false;
+            clearInterval(intervaloParticulas);
+            // Nota: Las partículas existentes terminarán de subir y desaparecerán solas por CSS
+        }, 15000);
+
+        // 2. Mostrar el versículo tras 18 segundos (cuando las partículas ya no estén)
+        setTimeout(() => {
+            let v = document.getElementById("versiculo");
+            v.style.display = "block";
+            // Desvanecimiento suave
+            setTimeout(() => v.style.opacity = 1, 100);
+        }, 18000);
+    }
+
+    // --- DIBUJO DE FLORES EN CANVÁS ---
+    function animarFlores() {
+        if (!florecerActivo) return;
+        
+        // Creamos flores de forma controlada para el efecto de "pintado"
+        if (flores.length < 3000) { // Límite de flores
+            for (let i = 0; i < 5; i++) { // Flores por frame
+                flores.push({
+                    x: Math.random() * canvas.width,
+                    y: canvas.height + 50, // Brotan desde abajo
+                    targetY: canvas.height * (0.3 + Math.random() * 0.7), // Altura final
+                    size: 1 + Math.random() * 4,
+                    color: `hsl(${45 + Math.random() * 15}, 100%, ${50 + Math.random() * 20}%)`, // Amarillos
+                    speed: 0.5 + Math.random() * 1.5
+                });
+            }
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height); // Limpiar canvás
+
+        // Actualizar y dibujar cada flor
+        flores.forEach((f, index) => {
+            if (f.y > f.targetY) {
+                f.y -= f.speed; // Subir
+            }
+
+            // Dibujar una flor simple
+            ctx.fillStyle = f.color;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        requestAnimationFrame(animarFlores); // Bucle de animación
+    }
+
+    // --- LÓGICA DE PARTÍCULAS MEZCLADAS ---
+    function crearParticula() {
+        if (!florecerActivo) return; // No crear más partículas si se ha detenido
+
+        const icons = ["💛", "⭐", "💛", "✨"]; // Mezcla
+        let p = document.createElement("div");
+        p.className = "particle";
+        // Icono al azar
+        p.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+        p.style.left = Math.random() * 100 + "vw";
+        // Tamaño variado
+        p.style.fontSize = (Math.random() * 20 + 20) + "px";
+        // Duración variada
+        p.style.animationDuration = (Math.random() * 3 + 4) + "s";
+
+        document.body.appendChild(p);
+        
+        // Limpieza automática
+        setTimeout(() => p.remove(), 6000);
+    }
+</script>
+</body>
+</html>
